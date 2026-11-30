@@ -16,8 +16,8 @@ concurrency:
 env:
   UPSTREAM_REPO_URL: "https://github.com/QiuSimons/luci-app-daeuniverse"
   UPSTREAM_BRANCH: "master"
-  # 直接指定要触发的工作流文件名
-  TARGET_WORKFLOW: "openwrt.yml"
+  # 多个要触发的工作流文件名，用空格分隔（例如 "openwrt.yml n60-pro.yml"）
+  TARGET_WORKFLOWS: "openwrt.yml"
   # 目标工作流所在的分支（默认分支）
   TARGET_REF: "main"
 
@@ -29,7 +29,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Detect upstream commit change and trigger target workflow
+      - name: Detect upstream commit change and trigger target workflows
         shell: bash
         env:
           # 建议使用具备当前仓库 Actions: Read and write 权限的 Fine-grained PAT
@@ -64,17 +64,21 @@ jobs:
             git switch --orphan "$state_branch"
           fi
 
-          # 3. 对比 SHA，变化则按文件名触发指定工作流
+          # 3. 对比 SHA，变化则依次触发指定工作流列表
           if [[ -f "$sha_file" ]]; then
             last_sha="$(tr -d '[:space:]' < "$sha_file")"
             echo "Last SHA:   ${last_sha:-<none>}"
             echo "Latest SHA: $latest_sha"
 
             if [[ "$latest_sha" != "$last_sha" ]]; then
-              echo "Upstream commit changed. Triggering $TARGET_WORKFLOW..."
-              gh api --method POST \
-                "repos/$GITHUB_REPOSITORY/actions/workflows/$TARGET_WORKFLOW/dispatches" \
-                -f "ref=$TARGET_REF"
+              read -r -a workflows <<< "$TARGET_WORKFLOWS"
+              for wf in "${workflows[@]}"; do
+                [[ -n "$wf" ]] || continue
+                echo "Upstream commit changed. Triggering $wf..."
+                gh api --method POST \
+                  "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/dispatches" \
+                  -f "ref=$TARGET_REF"
+              done
             else
               echo "No upstream commit change."
             fi
