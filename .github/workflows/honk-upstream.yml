@@ -1,4 +1,4 @@
-name: Watch Upstream Branch Commit
+name: Watch honk Branch Commit
 
 on:
   schedule:
