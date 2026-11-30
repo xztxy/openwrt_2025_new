@@ -3,7 +3,7 @@ name: Watch Upstream Branch Commit
 on:
   schedule:
     # 每 15 分钟检查一次（UTC 时间）
-    - cron: '*/15 * * * *'
+    - cron: '17 */12 * * *'
   workflow_dispatch:
 
 permissions:
