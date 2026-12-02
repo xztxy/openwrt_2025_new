@@ -19,6 +19,8 @@ env:
   TARGET_WORKFLOWS: "openwrt.yml"
   # 目标工作流所在的分支（默认分支）
   TARGET_REF: "main"
+  # 仅允许在指定北京时间（UTC+8）小时段执行检查（两位数字，空格分隔）；留空 "" 表示每次定时都执行
+  ONLY_CST_HOURS: ""
 
 jobs:
   watch:
