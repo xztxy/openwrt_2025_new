@@ -3,7 +3,7 @@ name: Watch honk Branch Commit
 on:
   schedule:
     # 每 12 小时检查一次（UTC 时间）
-    - cron: '17 */12 * * *'
+    - cron: '11 23,11 * * *'
   workflow_dispatch:
 
 permissions:
