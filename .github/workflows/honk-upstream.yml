@@ -2,7 +2,7 @@ name: Watch honk Branch Commit
 
 on:
   schedule:
-    - cron: '11 */2 * * *'
+    - cron: '11 7,19 * * *'
   workflow_dispatch:
 
 permissions:
