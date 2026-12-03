@@ -2,11 +2,12 @@ name: Watch honk Branch Commit
 
 on:
   schedule:
-    - cron: '11 7,19 * * *'
+    - cron: '11 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: upstream-commit-watch
