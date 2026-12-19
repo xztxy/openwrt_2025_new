@@ -216,15 +216,11 @@ jobs:
           EOF
           chmod 0755 "$metadata_path"
 
-          autoupdate_uci="$OPENWRT_PATH/package/base-files/files/etc/config/autoupdate"
-          mkdir -p "$(dirname "$autoupdate_uci")"
-          cat > "$autoupdate_uci" <<'AUTOUPDATE_EOF'
-          config login
-          	option enable '0'
-          	option forceupdate '0'
-          	option week '7'
-          	option hour '23'
-          	option minute '0'
+          # luci-app-autoupdate 自带 /etc/config/autoupdate；
+          # 不要在 base-files 里重复安装同路径，否则 package install 冲突。
+          autoupdate_pkg_cfg="$OPENWRT_PATH/package/luci-app-autoupdate/root/etc/config/autoupdate"
+          if [[ -f "$autoupdate_pkg_cfg" ]]; then
+            grep -q "option github " "$autoupdate_pkg_cfg" || cat >> "$autoupdate_pkg_cfg" <<AUTOUPDATE_PKG_EOF
           	option github 'https://github.com/$GITHUB_REPOSITORY'
           	option github_proxy 'https://ghfast.top'
           	option release_download 'https://github.com/$GITHUB_REPOSITORY/releases/download/$AUTOUPDATE_TAG'
@@ -234,8 +230,8 @@ jobs:
           	option target_board 'x86'
           	option device_model '$target_profile'
           	option firmware_suffix '.img.gz'
-          AUTOUPDATE_EOF
-          chmod 0644 "$autoupdate_uci"
+          AUTOUPDATE_PKG_EOF
+          fi
           {
             printf 'COMPILE_DATE=%s\n' "$compile_date"
             printf 'TARGET_PROFILE=%s\n' "$target_profile"
