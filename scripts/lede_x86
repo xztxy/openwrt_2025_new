@@ -99,3 +99,20 @@ git clone --depth=1 -b main https://github.com/nikkinikki-org/OpenWrt-nikki pack
 git clone --depth=1 https://github.com/xztxy/luci-app-autoupdate package/luci-app-autoupdate
 git -C package/luci-app-autoupdate fetch --depth=1 origin 91894e1a82d7cf226fff429a6b880812ad79e03d
 git -C package/luci-app-autoupdate checkout --detach 91894e1a82d7cf226fff429a6b880812ad79e03d
+
+# R86S 自定义接口映射：eth0/eth1/eth2/eth4 为 LAN，eth3.318 为 WAN
+# 只修改默认端口对应，不包含 PPPoE 账号密码
+board_network="$OPENWRT_PATH/target/linux/x86/base-files/etc/board.d/02_network"
+if [ -f "$board_network" ]; then
+    python3 - "$board_network" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+s = p.read_text()
+old = 'ucidef_set_interfaces_lan_wan "eth1 eth2" "eth0"'
+new = 'ucidef_set_interfaces_lan_wan "eth0 eth1 eth2 eth4" "eth3.318"'
+if old not in s:
+    raise SystemExit(f"R86S interface mapping not found: {p}")
+p.write_text(s.replace(old, new, 1))
+PY
+fi
